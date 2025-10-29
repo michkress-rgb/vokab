@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌟 Englisch-Vokabel-Trainer 🌟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .info-box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .score-item {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 1.2em;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .week-selector {
+            margin: 20px 0;
+            padding: 20px;
+            background: #fff9e6;
+            border-radius: 15px;
+            border: 3px dashed #ffc107;
+        }
+
+        .week-selector h3 {
+            color: #ff6b6b;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .week-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .week-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            background: white;
+            border: 2px solid #ddd;
+        }
+
+        .week-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .week-btn.selected {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-color: #00a8ff;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            background: #95e1d3;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .game-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            border: 3px solid transparent;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border-color: #667eea;
+        }
+
+        .game-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .game-card p {
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        .game-area {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 15px;
+            min-height: 300px;
+        }
+
+        .game-area.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+        }
+
+        .matching-game {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .matching-column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .match-item {
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid #ddd;
+            font-size: 1em;
+        }
+
+        .match-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .match-item.selected {
+            background: #4facfe;
+            color: white;
+            border-color: #0088ff;
+        }
+
+        .match-item.correct {
+            background: #51cf66;
+            color: white;
+            border-color: #37b24d;
+            pointer-events: none;
+        }
+
+        .match-item.incorrect {
+            background: #ff6b6b;
+            color: white;
+            border-color: #ee5a52;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .spelling-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1em;
+            border: 3px solid #ddd;
+            border-radius: 10px;
+            margin: 10px 0;
+            transition: all 0.3s;
+        }
+
+        .spelling-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .spelling-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 15px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .spelling-word {
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .check-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+
+        .check-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1em;
+            text-align: center;
+        }
+
+        .feedback.correct {
+            background: #d3f9d8;
+            color: #2b8a3e;
+        }
+
+        .feedback.incorrect {
+            background: #ffe0e0;
+            color: #c92a2a;
+        }
+
+        .misspell-options {
+            display: grid;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .misspell-option {
+            padding: 15px;
+            background: white;
+            border: 3px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1em;
+        }
+
+        .misspell-option:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .celebration {
+            text-align: center;
+            font-size: 3em;
+            margin: 20px 0;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .hint {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #ffc107;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .matching-game {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .game-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌟 Englisch-Vokabel-Trainer 🌟</h1>
+        <div class="subtitle">
+            <strong>Fächerübergreifendes Lernen:</strong> Diese Wörter habt ihr im Englischunterricht ausgewählt. 
+            Jetzt üben wir sie auf Deutsch, um eure englische <em>und</em> deutsche Ausdruckskraft zu stärken!
+        </div>
+
+        <div class="info-box">
+            <strong>📅 Testtermine:</strong> Jeden Montag werden 10 neue Wörter getestet.<br>
+            <strong>🎄 Winterpause:</strong> 22. Dezember bis 9. Januar - keine Tests!<br>
+            <strong>💪 Üben:</strong> Du kannst jederzeit alle Wörter üben, so oft du möchtest!
+        </div>
+
+        <div class="score-board">
+            <div class="score-item">⭐ Punkte: <span id="score">0</span></div>
+            <div class="score-item">🎯 Richtig: <span id="correct">0</span></div>
+            <div class="score-item">📊 Gesamt: <span id="total">0</span></div>
+        </div>
+
+        <div id="menu" class="menu-screen">
+            <div class="week-selector">
+                <h3>📚 Wähle deine Wochen aus:</h3>
+                <div class="week-buttons" id="weekButtons"></div>
+                <div class="control-buttons">
+                    <button class="control-btn" onclick="selectAllWeeks()">✅ Alle auswählen</button>
+                    <button class="control-btn" onclick="deselectAllWeeks()">❌ Alle abwählen</button>
+                </div>
+                <div class="hint" id="selectionHint">Wähle mindestens eine Woche aus!</div>
+            </div>
+
+            <h2 style="text-align: center; color: #667eea; margin: 20px 0;">🎮 Wähle ein Spiel:</h2>
+            <div class="game-selector">
+                <div class="game-card" onclick="startGame('matching-de')">
+                    <h3>🔄 Zuordnung (Deutsch)</h3>
+                    <p>Ordne deutsche Definitionen den englischen Wörtern zu</p>
+                </div>
+                <div class="game-card" onclick="startGame('matching-en')">
+                    <h3>🌍 Zuordnung (Englisch)</h3>
+                    <p>Ordne englische Definitionen den deutschen Wörtern zu</p>
+                </div>
+                <div class="game-card" onclick="startGame('spelling')">
+                    <h3>✍️ Rechtschreibung</h3>
+                    <p>Schreibe die englischen Wörter richtig</p>
+                </div>
+                <div class="game-card" onclick="startGame('misspell')">
+                    <h3>🔍 Fehler finden</h3>
+                    <p>Finde das falsch geschriebene Wort!</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="gameArea" class="game-area"></div>
+    </div>
+
+    <script>
+        // Vocabulary data organized by weeks
+        const vocabulary = {
+            week1: {
+                testDate: "Montag, 13. Januar",
+                words: [
+                    { en: "immediate", de: "unmittelbar", def_de: "sofort, ohne Verzögerung", def_en: "happening right away, without delay" },
+                    { en: "regime", de: "das Regime", def_de: "eine Regierungsform oder Herrschaft", def_en: "a system of government or rule" },
+                    { en: "frontier", de: "das Grenzgebiet", def_de: "ein Gebiet am Rand eines besiedelten Landes", def_en: "the edge of settled territory" },
+                    { en: "animosity", de: "die Feindseligkeit", def_de: "starke Abneigung oder Hass", def_en: "strong dislike or hatred" },
+                    { en: "prevented", de: "verhindert", def_de: "etwas davon abgehalten zu geschehen", def_en: "stopped from happening" },
+                    { en: "failed", de: "gescheitert", def_de: "nicht erfolgreich gewesen", def_en: "did not succeed" },
+                    { en: "miseries", de: "das Elend", def_de: "großes Leiden oder Unglück", def_en: "great suffering or unhappiness" },
+                    { en: "boundary", de: "die Grenze", def_de: "eine Linie, die zwei Gebiete trennt", def_en: "a line that separates two areas" },
+                    { en: "wispy", de: "zart", def_de: "dünn und fein", def_en: "thin and delicate" },
+                    { en: "dwelling", de: "die Behausung", def_de: "ein Ort, wo jemand wohnt", def_en: "a place where someone lives" }
+                ]
+            },
+            week2: {
+                testDate: "Montag, 20. Januar",
+                words: [
+                    { en: "lashing", de: "peitschend", def_de: "heftig schlagend oder peitschend", def_en: "striking violently, like a whip" },
+                    { en: "capitulated", de: "kapituliert", def_de: "aufgegeben, sich ergeben", def_en: "gave up or surrendered" },
+                    { en: "aesthetically", de: "ästhetisch", def_de: "in Bezug auf Schönheit oder Kunst", def_en: "relating to beauty or art" },
+                    { en: "haranguing", de: "wetternd", def_de: "lautstark und aggressiv reden", def_en: "speaking loudly and aggressively" },
+                    { en: "exhilarating", de: "berauschend", def_de: "sehr aufregend und belebend", def_en: "very exciting and energizing" },
+                    { en: "nauseous", de: "übel", def_de: "sich krank fühlend, als müsste man sich übergeben", def_en: "feeling sick, like you might vomit" },
+                    { en: "vinegar", de: "der Essig", def_de: "eine saure Flüssigkeit zum Kochen", def_en: "a sour liquid used in cooking" },
+                    { en: "frantically", de: "hektisch", def_de: "in panischer oder verzweifelter Weise", def_en: "in a panicked or desperate way" },
+                    { en: "hazy", de: "dunstig", def_de: "unklar oder verschwommen", def_en: "unclear or blurry" },
+                    { en: "binoculars", de: "das Fernglas", def_de: "ein Gerät zum Vergrößern entfernter Objekte", def_en: "a device for magnifying distant objects" }
+                ]
+            },
+            week3: {
+                testDate: "Montag, 27. Januar",
+                words: [
+                    { en: "awestruck", de: "ehrfurchtsvoll", def_de: "voller Bewunderung und Staunen", def_en: "filled with wonder and amazement" },
+                    { en: "rock pools", de: "die Gezeitentümpel", def_de: "Wasserbecken zwischen Felsen am Meer", def_en: "pools of water among rocks by the sea" },
+                    { en: "gradually", de: "allmählich", def_de: "langsam und stetig", def_en: "slowly and steadily" },
+                    { en: "whooping", de: "johlend", def_de: "laute, freudige Rufe ausstoßend", def_en: "making loud, joyful shouts" },
+                    { en: "translucent", de: "durchscheinend", def_de: "Licht durchlassend, aber nicht durchsichtig", def_en: "allowing light through but not transparent" },
+                    { en: "diminishing", de: "schwindend", def_de: "kleiner oder weniger werdend", def_en: "becoming smaller or less" },
+                    { en: "laboriously", de: "mühsam", def_de: "mit großer Anstrengung", def_en: "with great effort" },
+                    { en: "encyclopaedia", de: "die Enzyklopädie", def_de: "ein Nachschlagewerk mit Wissen", def_en: "a reference book of knowledge" },
+                    { en: "conspiracy", de: "die Verschwörung", def_de: "ein geheimer Plan mehrerer Personen", def_en: "a secret plan by multiple people" },
+                    { en: "midriff", de: "die Taille", def_de: "der mittlere Teil des Körpers", def_en: "the middle part of the body" }
+                ]
+            },
+            week4: {
+                testDate: "Montag, 3. Februar",
+                words: [
+                    { en: "vaulted", de: "gewölbt", def_de: "mit einer bogenförmigen Decke", def_en: "having an arched ceiling" },
+                    { en: "mellifluously", de: "wohlklingend", def_de: "angenehm und süß klingend", def_en: "sounding pleasant and sweet" },
+                    { en: "orangutan", de: "der Orang-Utan", def_de: "ein großer Menschenaffe", def_en: "a large great ape" },
+                    { en: "paralysis", de: "die Lähmung", def_de: "Unfähigkeit, sich zu bewegen", def_en: "inability to move" },
+                    { en: "soak", de: "einweichen", def_de: "gründlich nass machen", def_en: "to make thoroughly wet" },
+                    { en: "impenetrable", de: "undurchdringlich", def_de: "unmöglich durchzukommen", def_en: "impossible to pass through" },
+                    { en: "reckoning", de: "die Abrechnung", def_de: "Berechnung oder Vergeltung", def_en: "calculation or retribution" },
+                    { en: "overwhelmed", de: "überwältigt", def_de: "von Gefühlen oder Aufgaben übermannt", def_en: "overcome by emotions or tasks" },
+                    { en: "fitfully", de: "unruhig", def_de: "in unregelmäßigen Abständen", def_en: "in irregular intervals" },
+                    { en: "beseeching", de: "flehend", def_de: "dringend bittend", def_en: "urgently begging" }
+                ]
+            },
+            week5: {
+                testDate: "Montag, 10. Februar",
+                words: [
+                    { en: "gesticulating", de: "gestikulierend", def_de: "lebhafte Handbewegungen machend", def_en: "making lively hand movements" },
+                    { en: "ecstatically", de: "ekstatisch", def_de: "in überschwänglicher Freude", def_en: "in overwhelming joy" },
+                    { en: "presume", de: "annehmen", def_de: "etwas für wahr halten ohne Beweis", def_en: "to assume something is true without proof" },
+                    { en: "tattered", de: "zerlumpt", def_de: "zerrissen und abgenutzt", def_en: "torn and worn out" },
+                    { en: "astonishment", de: "das Erstaunen", def_de: "große Überraschung", def_en: "great surprise" },
+                    { en: "determined", de: "entschlossen", def_de: "fest entschieden", def_en: "firmly decided" },
+                    { en: "lumbering", de: "schwerfällig", def_de: "sich langsam und unbeholfen bewegend", def_en: "moving slowly and clumsily" },
+                    { en: "diminutive", de: "winzig", def_de: "sehr klein", def_en: "very small" },
+                    { en: "bewildered", de: "verwirrt", def_de: "völlig durcheinander", def_en: "completely confused" },
+                    { en: "marooned", de: "gestrandet", def_de: "verlassen an einem isolierten Ort", def_en: "abandoned in an isolated place" }
+                ]
+            },
+            week6: {
+                testDate: "Montag, 17. Februar",
+                words: [
+                    { en: "tantalisingly", de: "verlockend", def_de: "anziehend aber unerreichbar", def_en: "tempting but out of reach" },
+                    { en: "distraught", de: "verstört", def_de: "extrem aufgebracht oder verzweifelt", def_en: "extremely upset or desperate" },
+                    { en: "anguish", de: "die Seelenqual", def_de: "tiefes seelisches Leiden", def_en: "deep emotional suffering" },
+                    { en: "solemnly", de: "feierlich", def_de: "ernst und würdevoll", def_en: "seriously and dignified" },
+                    { en: "incomprehensibly", de: "unbegreiflich", def_de: "unmöglich zu verstehen", def_en: "impossible to understand" },
+                    { en: "deliberately", de: "absichtlich", def_de: "mit Absicht, vorsätzlich", def_en: "on purpose, intentionally" },
+                    { en: "pounding", de: "hämmernd", def_de: "heftig schlagend", def_en: "beating heavily" },
+                    { en: "throbbed", de: "pochte", def_de: "rhythmisch und schmerzhaft pulsierend", def_en: "pulsing rhythmically and painfully" },
+                    { en: "whenever", de: "wann immer", def_de: "zu jeder Zeit wenn", def_en: "at any time that" },
+                    { en: "tenderly", de: "zärtlich", def_de: "sanft und liebevoll", def_en: "gently and lovingly" }
+                ]
+            },
+            week7: {
+                testDate: "Montag, 24. Februar",
+                words: [
+                    { en: "until", de: "bis", def_de: "bis zu einem bestimmten Zeitpunkt", def_en: "up to a certain time" },
+                    { en: "bounding", de: "hüpfend", def_de: "mit großen Sprüngen bewegend", def_en: "moving with large leaps" },
+                    { en: "persecutor", de: "der Verfolger", def_de: "jemand, der andere schlecht behandelt", def_en: "someone who mistreats others" },
+                    { en: "squirreled away", de: "gehortet", def_de: "heimlich gespeichert oder versteckt", def_en: "secretly stored or hidden" },
+                    { en: "wondered", de: "fragte sich", def_de: "neugierig über etwas nachgedacht", def_en: "thought curiously about something" },
+                    { en: "typhoon", de: "der Taifun", def_de: "ein tropischer Wirbelsturm", def_en: "a tropical cyclone" },
+                    { en: "clutched", de: "umklammert", def_de: "fest gegriffen", def_en: "gripped tightly" },
+                    { en: "separating", de: "trennend", def_de: "auseinander teilend", def_en: "dividing apart" },
+                    { en: "particularly", de: "besonders", def_de: "in hohem Maße, speziell", def_en: "especially, specifically" },
+                    { en: "suppurating", de: "eiternd", def_de: "Eiter absondernd", def_en: "producing pus" }
+                ]
+            },
+            week8: {
+                testDate: "Montag, 3. März",
+                words: [
+                    { en: "unknown", de: "unbekannt", def_de: "nicht bekannt oder identifiziert", def_en: "not known or identified" },
+                    { en: "inexorably", de: "unaufhaltsam", def_de: "nicht zu stoppen oder zu vermeiden", def_en: "unable to be stopped or avoided" },
+                    { en: "compact", de: "kompakt", def_de: "eng zusammengepackt, dicht", def_en: "closely packed together, dense" },
+                    { en: "consciousness", de: "das Bewusstsein", def_de: "der Zustand des Wachseins und Wahrnehmens", def_en: "the state of being awake and aware" },
+                    { en: "lucifer", de: "Luzifer", def_de: "der Name des Teufels oder Satan", def_en: "the name of the Devil or Satan" },
+                    { en: "chopper", de: "das Beil", def_de: "ein Werkzeug zum Hacken", def_en: "a tool for chopping" }
+                ]
+            }
+        };
+
+        // Game state
+        let currentGame = null;
+        let selectedWeeks = [];
+        let currentWords = [];
+        let score = 0;
+        let correct = 0;
+        let total = 0;
+        let currentQuestionIndex = 0;
+        let selectedMatchItems = [];
+
+        // Initialize
+        window.onload = function() {
+            createWeekButtons();
+            updateStats();
+        };
+
+        function createWeekButtons() {
+            const container = document.getElementById('weekButtons');
+            Object.keys(vocabulary).forEach((weekKey, index) => {
+                const week = vocabulary[weekKey];
+                const btn = document.createElement('button');
+                btn.className = 'week-btn';
+                btn.textContent = `Woche ${index + 1}`;
+                btn.title = `Test: ${week.testDate} (${week.words.length} Wörter)`;
+                btn.onclick = () => toggleWeek(weekKey, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function toggleWeek(weekKey, btn) {
+            const index = selectedWeeks.indexOf(weekKey);
+            if (index > -1) {
+                selectedWeeks.splice(index, 1);
+                btn.classList.remove('selected');
+            } else {
+                selectedWeeks.push(weekKey);
+                btn.classList.add('selected');
+            }
+            updateSelectionHint();
+        }
+
+        function selectAllWeeks() {
+            selectedWeeks = Object.keys(vocabulary);
+            document.querySelectorAll('.week-btn').forEach(btn => btn.classList.add('selected'));
+            updateSelectionHint();
+        }
+
+        function deselectAllWeeks() {
+            selectedWeeks = [];
+            document.querySelectorAll('.week-btn').forEach(btn => btn.classList.remove('selected'));
+            updateSelectionHint();
+        }
+
+        function updateSelectionHint() {
+            const hint = document.getElementById('selectionHint');
+            if (selectedWeeks.length === 0) {
+                hint.textContent = 'Wähle mindestens eine Woche aus!';
+                hint.style.background = '#fff3cd';
+            } else {
+                hint.textContent = `✅ ${selectedWeeks.length} Woche(n) ausgewählt - ${getTotalWords()} Wörter zum Üben!`;
+                hint.style.background = '#d3f9d8';
+            }
+        }
+
+        function getTotalWords() {
+            return selectedWeeks.reduce((sum, week) => sum + vocabulary[week].words.length, 0);
+        }
+
+        function startGame(gameType) {
+            if (selectedWeeks.length === 0) {
+                alert('Bitte wähle zuerst mindestens eine Woche aus! 📚');
+                return;
+            }
+
+            currentGame = gameType;
+            currentWords = [];
+            selectedWeeks.forEach(week => {
+                currentWords = currentWords.concat(vocabulary[week].words);
+            });
+            
+            // Shuffle words
+            currentWords = currentWords.sort(() => Math.random() - 0.5);
+            currentQuestionIndex = 0;
+            
+            document.getElementById('menu').style.display = 'none';
+            const gameArea = document.getElementById('gameArea');
+            gameArea.classList.add('active');
+            
+            switch(gameType) {
+                case 'matching-de':
+                    initMatchingGame(true);
+                    break;
+                case 'matching-en':
+                    initMatchingGame(false);
+                    break;
+                case 'spelling':
+                    initSpellingGame();
+                    break;
+                case 'misspell':
+                    initMisspellGame();
+                    break;
+            }
+        }
+
+        function initMatchingGame(useGerman) {
+            const gameArea = document.getElementById('gameArea');
+            const gameWords = currentWords.slice(0, Math.min(5, currentWords.length));
+            
+            const leftItems = gameWords.map(w => ({ 
+                id: w.en, 
+                text: w.en, 
+                type: 'english' 
+            }));
+            
+            const rightItems = gameWords.map(w => ({ 
+                id: w.en, 
+                text: useGerman ? w.def_de : w.def_en, 
+                type: 'definition' 
+            })).sort(() => Math.random() - 0.5);
+            
+            gameArea.innerHTML = `
+                <button class="back-btn" onclick="backToMenu()">← Zurück zum Menü</button>
+                <h2 style="color: #667eea; margin-bottom: 20px;">
+                    ${useGerman ? '🔄 Zuordnung: Englisch ↔ Deutsche Definition' : '🌍 Zuordnung: Englisch ↔ Englische Definition'}
+                </h2>
+                <p style="margin-bottom: 20px; font-size: 1.1em;">
+                    Klicke auf ein englisches Wort und dann auf die passende ${useGerman ? 'deutsche' : 'englische'} Definition!
+                </p>
+                <div class="matching-game">
+                    <div class="matching-column" id="leftColumn"></div>
+                    <div class="matching-column" id="rightColumn"></div>
+                </div>
+            `;
+            
+            const leftCol = document.getElementById('leftColumn');
+            const rightCol = document.getElementById('rightColumn');
+            
+            leftItems.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'match-item';
+                div.textContent = item.text;
+                div.dataset.id = item.id;
+                div.onclick = () => selectMatchItem(div, item);
+                leftCol.appendChild(div);
+            });
+            
+            rightItems.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'match-item';
+                div.textContent = item.text;
+                div.dataset.id = item.id;
+                div.onclick = () => selectMatchItem(div, item);
+                rightCol.appendChild(div);
+            });
+        }
+
+        function selectMatchItem(element, item) {
+            if (element.classList.contains('correct')) return;
+            
+            // Deselect previously selected item of same type
+            selectedMatchItems = selectedMatchItems.filter(selected => {
+                if ((selected.type === 'english' && item.type === 'english') ||
+                    (selected.type === 'definition' && item.type === 'definition')) {
+                    selected.element.classList.remove('selected');
+                    return false;
+                }
+                return true;
+            });
+            
+            element.classList.add('selected');
+            selectedMatchItems.push({ element, item });
+            
+            if (selectedMatchItems.length === 2) {
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            const [first, second] = selectedMatchItems;
+            total++;
+            
+            if (first.item.id === second.item.id) {
+                first.element.classList.remove('selected');
+                second.element.classList.remove('selected');
+                first.element.classList.add('correct');
+                second.element.classList.add('correct');
+                score += 10;
+                correct++;
+                
+                // Check if all matched
+                setTimeout(() => {
+                    if (document.querySelectorAll('.match-item:not(.correct)').length === 0) {
+                        showCompletion();
+                    }
+                }, 500);
+            } else {
+                first.element.classList.add('incorrect');
+                second.element.classList.add('incorrect');
+                setTimeout(() => {
+                    first.element.classList.remove('selected', 'incorrect');
+                    second.element.classList.remove('selected', 'incorrect');
+                }, 1000);
+            }
+            
+            selectedMatchItems = [];
+            updateStats();
+        }
+
+        function initSpellingGame() {
+            showNextSpellingWord();
+        }
+
+        function showNextSpellingWord() {
+            if (currentQuestionIndex >= currentWords.length) {
+                showCompletion();
+                return;
+            }
+            
+            const word = currentWords[currentQuestionIndex];
+            const gameArea = document.getElementById('gameArea');
+            
+            gameArea.innerHTML = `
+                <button class="back-btn" onclick="backToMenu()">← Zurück zum Menü</button>
+                <h2 style="color: #667eea; margin-bottom: 20px;">✍️ Rechtschreibung üben</h2>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${(currentQuestionIndex/currentWords.length)*100}%">
+                        ${currentQuestionIndex} / ${currentWords.length}
+                    </div>
+                </div>
+                <div class="spelling-card">
+                    <div style="font-size: 1.2em; margin-bottom: 15px; color: #666;">
+                        <strong>Deutsches Wort:</strong> ${word.de}
+                    </div>
+                    <div style="font-size: 1em; margin-bottom: 15px; color: #666;">
+                        <strong>Definition:</strong> ${word.def_de}
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <label style="font-weight: bold; color: #667eea;">Schreibe das englische Wort:</label>
+                        <input type="text" class="spelling-input" id="spellingInput" 
+                               placeholder="Deine Antwort..." autocomplete="off">
+                    </div>
+                    <button class="check-btn" onclick="checkSpelling()">Überprüfen</button>
+                    <div id="spellingFeedback"></div>
+                </div>
+            `;
+            
+            document.getElementById('spellingInput').focus();
+            document.getElementById('spellingInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') checkSpelling();
+            });
+        }
+
+        function checkSpelling() {
+            const input = document.getElementById('spellingInput').value.trim().toLowerCase();
+            const correctAnswer = currentWords[currentQuestionIndex].en.toLowerCase();
+            const feedback = document.getElementById('spellingFeedback');
+            
+            total++;
+            
+            if (input === correctAnswer) {
+                score += 10;
+                correct++;
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = `
+                    🎉 Richtig! Das war perfekt!<br>
+                    <strong>${currentWords[currentQuestionIndex].en}</strong>
+                `;
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    showNextSpellingWord();
+                }, 2000);
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = `
+                    ❌ Leider falsch. Die richtige Schreibweise ist:<br>
+                    <strong>${currentWords[currentQuestionIndex].en}</strong><br>
+                    Du hast geschrieben: <strong>${input || '(nichts)'}</strong>
+                `;
+            }
+            
+            updateStats();
+        }
+
+        function initMisspellGame() {
+            showNextMisspellQuestion();
+        }
+
+        function showNextMisspellQuestion() {
+            if (currentQuestionIndex >= currentWords.length) {
+                showCompletion();
+                return;
+            }
+            
+            const word = currentWords[currentQuestionIndex];
+            const correctWord = word.en;
+            
+            // Create misspelled versions
+            const misspelledVersions = createMisspelledVersions(correctWord);
+            const options = [correctWord, ...misspelledVersions].sort(() => Math.random() - 0.5);
+            
+            const gameArea = document.getElementById('gameArea');
+            gameArea.innerHTML = `
+                <button class="back-btn" onclick="backToMenu()">← Zurück zum Menü</button>
+                <h2 style="color: #667eea; margin-bottom: 20px;">🔍 Finde die richtige Schreibweise!</h2>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${(currentQuestionIndex/currentWords.length)*100}%">
+                        ${currentQuestionIndex} / ${currentWords.length}
+                    </div>
+                </div>
+                <div class="spelling-card">
+                    <div style="font-size: 1.2em; margin-bottom: 15px; color: #666;">
+                        <strong>Deutsches Wort:</strong> ${word.de}
+                    </div>
+                    <div style="font-size: 1em; margin-bottom: 20px; color: #666;">
+                        <strong>Definition:</strong> ${word.def_de}
+                    </div>
+                    <div style="font-weight: bold; color: #667eea; margin-bottom: 10px;">
+                        Welche Schreibweise ist korrekt?
+                    </div>
+                    <div class="misspell-options" id="misspellOptions"></div>
+                    <div id="misspellFeedback"></div>
+                </div>
+            `;
+            
+            const optionsContainer = document.getElementById('misspellOptions');
+            options.forEach(option => {
+                const btn = document.createElement('div');
+                btn.className = 'misspell-option';
+                btn.textContent = option;
+                btn.onclick = () => checkMisspell(option, correctWord);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function createMisspelledVersions(word) {
+            const versions = [];
+            const chars = word.split('');
+            
+            // Version 1: Swap two letters
+            if (chars.length > 2) {
+                const pos = Math.floor(Math.random() * (chars.length - 1));
+                const v1 = [...chars];
+                [v1[pos], v1[pos + 1]] = [v1[pos + 1], v1[pos]];
+                versions.push(v1.join(''));
+            }
+            
+            // Version 2: Double a letter
+            if (chars.length > 1) {
+                const pos = Math.floor(Math.random() * chars.length);
+                const v2 = [...chars];
+                v2.splice(pos, 0, chars[pos]);
+                versions.push(v2.join(''));
+            }
+            
+            // Version 3: Remove a letter
+            if (chars.length > 2) {
+                const pos = Math.floor(Math.random() * chars.length);
+                const v3 = [...chars];
+                v3.splice(pos, 1);
+                versions.push(v3.join(''));
+            }
+            
+            return versions.slice(0, 3);
+        }
+
+        function checkMisspell(selected, correct) {
+            const feedback = document.getElementById('misspellFeedback');
+            const options = document.querySelectorAll('.misspell-option');
+            
+            total++;
+            
+            // Disable all options
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            
+            if (selected === correct) {
+                score += 10;
+                correct++;
+                feedback.className = 'feedback correct';
+                feedback.textContent = '🎉 Perfekt! Das ist die richtige Schreibweise!';
+                
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    showNextMisspellQuestion();
+                }, 2000);
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = `
+                    ❌ Leider falsch. Die richtige Schreibweise ist:<br>
+                    <strong>${correct}</strong>
+                `;
+            }
+            
+            updateStats();
+        }
+
+        function showCompletion() {
+            const percentage = total > 0 ? Math.round((correct / total) * 100) : 0;
+            const gameArea = document.getElementById('gameArea');
+            
+            let message = '';
+            let emoji = '';
+            if (percentage >= 90) {
+                message = 'Hervorragend! Du bist ein Vokabel-Champion! 🏆';
+                emoji = '🌟✨🎉';
+            } else if (percentage >= 75) {
+                message = 'Sehr gut gemacht! Weiter so! 💪';
+                emoji = '🎯👏';
+            } else if (percentage >= 60) {
+                message = 'Gute Arbeit! Mit etwas Übung wirst du noch besser! 📚';
+                emoji = '👍📖';
+            } else {
+                message = 'Nicht aufgeben! Übung macht den Meister! 💪';
+                emoji = '📚✏️';
+            }
+            
+            gameArea.innerHTML = `
+                <div style="text-align: center;">
+                    <div class="celebration">${emoji}</div>
+                    <h2 style="color: #667eea; margin: 20px 0;">Spiel abgeschlossen!</h2>
+                    <div style="font-size: 1.5em; margin: 20px 0;">
+                        <strong>${message}</strong>
+                    </div>
+                    <div style="font-size: 3em; color: #667eea; margin: 20px 0;">
+                        ${percentage}%
+                    </div>
+                    <div style="font-size: 1.2em; color: #666; margin: 20px 0;">
+                        ${correct} von ${total} richtig
+                    </div>
+                    <button class="check-btn" onclick="backToMenu()" style="margin-top: 20px;">
+                        Zurück zum Menü
+                    </button>
+                </div>
+            `;
+        }
+
+        function backToMenu() {
+            document.getElementById('menu').style.display = 'block';
+            document.getElementById('gameArea').classList.remove('active');
+            document.getElementById('gameArea').innerHTML = '';
+            currentGame = null;
+            selectedMatchItems = [];
+        }
+
+        function updateStats() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('correct').textContent = correct;
+            document.getElementById('total').textContent = total;
+        }
+    </script>
+</body>
+</html>
