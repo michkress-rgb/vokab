@@ -386,6 +386,61 @@
             font-size: 0.9em;
         }
 
+        .direction-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #667eea;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(30px);
+        }
+
+        .direction-label {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #2d3436;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .direction-label.active {
+            color: #667eea;
+            transform: scale(1.1);
+        }
+
         @media (max-width: 768px) {
             .matching-game {
                 grid-template-columns: 1fr;
@@ -397,6 +452,11 @@
             
             .game-selector {
                 grid-template-columns: 1fr;
+            }
+
+            .direction-toggle {
+                flex-direction: column;
+                gap: 10px;
             }
         }
     </style>
@@ -436,19 +496,19 @@
             <div class="game-selector">
                 <div class="game-card" onclick="startGame('matching-de')">
                     <h3>🔄 Zuordnung (Deutsch)</h3>
-                    <p>Ordne deutsche Definitionen den englischen Wörtern zu</p>
+                    <p>Ordne deutsche Definitionen zu - in beide Richtungen übbar!</p>
                 </div>
                 <div class="game-card" onclick="startGame('matching-en')">
                     <h3>🌍 Zuordnung (Englisch)</h3>
-                    <p>Ordne englische Definitionen den deutschen Wörtern zu</p>
+                    <p>Ordne englische Definitionen zu - in beide Richtungen übbar!</p>
                 </div>
                 <div class="game-card" onclick="startGame('spelling')">
                     <h3>✍️ Rechtschreibung</h3>
-                    <p>Schreibe die englischen Wörter richtig</p>
+                    <p>Übe die Schreibweise - Englisch ↔ Deutsch!</p>
                 </div>
                 <div class="game-card" onclick="startGame('misspell')">
                     <h3>🔍 Fehler finden</h3>
-                    <p>Finde das falsch geschriebene Wort!</p>
+                    <p>Finde die richtige Schreibweise - in beide Richtungen!</p>
                 </div>
             </div>
         </div>
@@ -586,6 +646,7 @@
         let total = 0;
         let currentQuestionIndex = 0;
         let selectedMatchItems = [];
+        let isEnglishToGerman = true; // true = English→German, false = German→English
 
         // Initialize
         window.onload = function() {
@@ -645,6 +706,32 @@
             return selectedWeeks.reduce((sum, week) => sum + vocabulary[week].words.length, 0);
         }
 
+        function createDirectionToggle() {
+            return `
+                <div class="direction-toggle">
+                    <div class="direction-label ${isEnglishToGerman ? 'active' : ''}">
+                        🇬🇧 Englisch → Deutsch
+                    </div>
+                    <div class="toggle-switch ${isEnglishToGerman ? '' : 'active'}" onclick="toggleDirection()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                    <div class="direction-label ${!isEnglishToGerman ? 'active' : ''}">
+                        🇩🇪 Deutsch → Englisch
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleDirection() {
+            isEnglishToGerman = !isEnglishToGerman;
+            selectedMatchItems = []; // Reset match selections
+            // Restart current game with new direction
+            if (currentGame) {
+                currentQuestionIndex = 0; // Reset to beginning
+                startGame(currentGame);
+            }
+        }
+
         function startGame(gameType) {
             if (selectedWeeks.length === 0) {
                 alert('Bitte wähle zuerst mindestens eine Woche aus! 📚');
@@ -685,25 +772,49 @@
             const gameArea = document.getElementById('gameArea');
             const gameWords = currentWords.slice(0, Math.min(5, currentWords.length));
             
-            const leftItems = gameWords.map(w => ({ 
-                id: w.en, 
-                text: w.en, 
-                type: 'english' 
-            }));
+            // Determine what to show based on direction
+            let leftItems, rightItems, title, instruction;
             
-            const rightItems = gameWords.map(w => ({ 
-                id: w.en, 
-                text: useGerman ? w.def_de : w.def_en, 
-                type: 'definition' 
-            })).sort(() => Math.random() - 0.5);
+            if (isEnglishToGerman) {
+                leftItems = gameWords.map(w => ({ 
+                    id: w.en, 
+                    text: w.en, 
+                    type: 'english' 
+                }));
+                
+                rightItems = gameWords.map(w => ({ 
+                    id: w.en, 
+                    text: useGerman ? w.def_de : w.def_en, 
+                    type: 'definition' 
+                })).sort(() => Math.random() - 0.5);
+                
+                title = useGerman ? '🔄 Zuordnung: Englisch ↔ Deutsche Definition' : '🌍 Zuordnung: Englisch ↔ Englische Definition';
+                instruction = `Klicke auf ein englisches Wort und dann auf die passende ${useGerman ? 'deutsche' : 'englische'} Definition!`;
+            } else {
+                leftItems = gameWords.map(w => ({ 
+                    id: w.en, 
+                    text: w.de, 
+                    type: 'german' 
+                }));
+                
+                rightItems = gameWords.map(w => ({ 
+                    id: w.en, 
+                    text: useGerman ? w.def_de : w.def_en, 
+                    type: 'definition' 
+                })).sort(() => Math.random() - 0.5);
+                
+                title = useGerman ? '🔄 Zuordnung: Deutsch ↔ Deutsche Definition' : '🌍 Zuordnung: Deutsch ↔ Englische Definition';
+                instruction = `Klicke auf ein deutsches Wort und dann auf die passende ${useGerman ? 'deutsche' : 'englische'} Definition!`;
+            }
             
             gameArea.innerHTML = `
                 <button class="back-btn" onclick="backToMenu()">← Zurück zum Menü</button>
+                ${createDirectionToggle()}
                 <h2 style="color: #667eea; margin-bottom: 20px;">
-                    ${useGerman ? '🔄 Zuordnung: Englisch ↔ Deutsche Definition' : '🌍 Zuordnung: Englisch ↔ Englische Definition'}
+                    ${title}
                 </h2>
                 <p style="margin-bottom: 20px; font-size: 1.1em;">
-                    Klicke auf ein englisches Wort und dann auf die passende ${useGerman ? 'deutsche' : 'englische'} Definition!
+                    ${instruction}
                 </p>
                 <div class="matching-game">
                     <div class="matching-column" id="leftColumn"></div>
@@ -739,6 +850,7 @@
             // Deselect previously selected item of same type
             selectedMatchItems = selectedMatchItems.filter(selected => {
                 if ((selected.type === 'english' && item.type === 'english') ||
+                    (selected.type === 'german' && item.type === 'german') ||
                     (selected.type === 'definition' && item.type === 'definition')) {
                     selected.element.classList.remove('selected');
                     return false;
@@ -798,8 +910,23 @@
             const word = currentWords[currentQuestionIndex];
             const gameArea = document.getElementById('gameArea');
             
+            let promptWord, promptDef, targetLang, correctAnswer;
+            
+            if (isEnglishToGerman) {
+                promptWord = word.en;
+                promptDef = word.def_en;
+                targetLang = "deutsche";
+                correctAnswer = word.de;
+            } else {
+                promptWord = word.de;
+                promptDef = word.def_de;
+                targetLang = "englische";
+                correctAnswer = word.en;
+            }
+            
             gameArea.innerHTML = `
                 <button class="back-btn" onclick="backToMenu()">← Zurück zum Menü</button>
+                ${createDirectionToggle()}
                 <h2 style="color: #667eea; margin-bottom: 20px;">✍️ Rechtschreibung üben</h2>
                 <div class="progress-bar">
                     <div class="progress-fill" style="width: ${(currentQuestionIndex/currentWords.length)*100}%">
@@ -808,13 +935,13 @@
                 </div>
                 <div class="spelling-card">
                     <div style="font-size: 1.2em; margin-bottom: 15px; color: #666;">
-                        <strong>Deutsches Wort:</strong> ${word.de}
+                        <strong>${isEnglishToGerman ? 'Englisches' : 'Deutsches'} Wort:</strong> ${promptWord}
                     </div>
                     <div style="font-size: 1em; margin-bottom: 15px; color: #666;">
-                        <strong>Definition:</strong> ${word.def_de}
+                        <strong>Definition:</strong> ${promptDef}
                     </div>
                     <div style="margin-top: 20px;">
-                        <label style="font-weight: bold; color: #667eea;">Schreibe das englische Wort:</label>
+                        <label style="font-weight: bold; color: #667eea;">Schreibe das ${targetLang} Wort:</label>
                         <input type="text" class="spelling-input" id="spellingInput" 
                                placeholder="Deine Antwort..." autocomplete="off">
                     </div>
@@ -831,7 +958,9 @@
 
         function checkSpelling() {
             const input = document.getElementById('spellingInput').value.trim().toLowerCase();
-            const correctAnswer = currentWords[currentQuestionIndex].en.toLowerCase();
+            const word = currentWords[currentQuestionIndex];
+            const correctAnswer = isEnglishToGerman ? word.de.toLowerCase() : word.en.toLowerCase();
+            const displayAnswer = isEnglishToGerman ? word.de : word.en;
             const feedback = document.getElementById('spellingFeedback');
             
             total++;
@@ -842,7 +971,7 @@
                 feedback.className = 'feedback correct';
                 feedback.innerHTML = `
                     🎉 Richtig! Das war perfekt!<br>
-                    <strong>${currentWords[currentQuestionIndex].en}</strong>
+                    <strong>${displayAnswer}</strong>
                 `;
                 setTimeout(() => {
                     currentQuestionIndex++;
@@ -852,7 +981,7 @@
                 feedback.className = 'feedback incorrect';
                 feedback.innerHTML = `
                     ❌ Leider falsch. Die richtige Schreibweise ist:<br>
-                    <strong>${currentWords[currentQuestionIndex].en}</strong><br>
+                    <strong>${displayAnswer}</strong><br>
                     Du hast geschrieben: <strong>${input || '(nichts)'}</strong>
                 `;
             }
@@ -871,7 +1000,19 @@
             }
             
             const word = currentWords[currentQuestionIndex];
-            const correctWord = word.en;
+            let promptWord, promptDef, correctWord, targetLang;
+            
+            if (isEnglishToGerman) {
+                promptWord = word.en;
+                promptDef = word.def_en;
+                correctWord = word.de;
+                targetLang = "deutsche";
+            } else {
+                promptWord = word.de;
+                promptDef = word.def_de;
+                correctWord = word.en;
+                targetLang = "englische";
+            }
             
             // Create misspelled versions
             const misspelledVersions = createMisspelledVersions(correctWord);
@@ -880,6 +1021,7 @@
             const gameArea = document.getElementById('gameArea');
             gameArea.innerHTML = `
                 <button class="back-btn" onclick="backToMenu()">← Zurück zum Menü</button>
+                ${createDirectionToggle()}
                 <h2 style="color: #667eea; margin-bottom: 20px;">🔍 Finde die richtige Schreibweise!</h2>
                 <div class="progress-bar">
                     <div class="progress-fill" style="width: ${(currentQuestionIndex/currentWords.length)*100}%">
@@ -888,13 +1030,13 @@
                 </div>
                 <div class="spelling-card">
                     <div style="font-size: 1.2em; margin-bottom: 15px; color: #666;">
-                        <strong>Deutsches Wort:</strong> ${word.de}
+                        <strong>${isEnglishToGerman ? 'Englisches' : 'Deutsches'} Wort:</strong> ${promptWord}
                     </div>
                     <div style="font-size: 1em; margin-bottom: 20px; color: #666;">
-                        <strong>Definition:</strong> ${word.def_de}
+                        <strong>Definition:</strong> ${promptDef}
                     </div>
                     <div style="font-weight: bold; color: #667eea; margin-bottom: 10px;">
-                        Welche Schreibweise ist korrekt?
+                        Welche ${targetLang} Schreibweise ist korrekt?
                     </div>
                     <div class="misspell-options" id="misspellOptions"></div>
                     <div id="misspellFeedback"></div>
